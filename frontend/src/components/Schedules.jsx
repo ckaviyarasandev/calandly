@@ -1,0 +1,145 @@
+import { useState, useEffect } from "react";
+
+export default function Schedules() {
+  const [schudules, setSchedules] = useState([]);
+  const [activeSchedules, setActiveSchedules] = useState(null);
+
+  useEffect(() => {
+    const sampleData = [
+      {
+        schuduleTitle: "Daily Scrum Meeting",
+        timeDuration: "30 min",
+        location: "Google Meeting",
+        startDate: "2026-03-27",
+        endDate: "2026-03-29",
+        avaliablility: "9:00 AM - 9:30 AM",
+        link: "https://meet.google.com/abc-defg-hij",
+      },
+      {
+        schuduleTitle: "Client Discussion",
+        timeDuration: "1 hour",
+        location: "Zoom",
+        startDate: "2026-03-27",
+        endDate: "2026-03-29",
+        avaliablility: "9:00 AM - 6:30 PM",
+        link: "https://zoom.us/j/1234567890",
+      },
+    ];
+
+    setSchedules(sampleData);
+  }, []);
+
+  const normalizeDate = (dateString) => {
+    if (!dateString) return "";
+
+    // Handle YYYY-MM-DD format from database
+    if (dateString.includes("-")) {
+      const [year, month, day] = dateString.split("-");
+      return `${day.padStart(2, "0")}/${month.padStart(2, "0")}/${year}`;
+    }
+
+    // Handle DD/MM/YYYY format (fallback)
+    const parts = dateString.split("/");
+    if (parts.length !== 3) return dateString;
+
+    let [day, month, year] = parts;
+    day = day.padStart(2, "0");
+    month = month.padStart(2, "0");
+
+    if (year.length === 3) {
+      year = `0${year}`;
+    } else if (year.length === 2) {
+      year = `20${year}`;
+    } else if (year.length === 1) {
+      year = `200${year}`;
+    } else if (year.length > 4) {
+      year = year.slice(-4);
+    }
+
+    return `${day}/${month}/${year}`;
+  };
+
+  const formatDateRange = (startDate, endDate) => {
+    if (!startDate && !endDate) return "";
+
+    const normalizedStart = normalizeDate(startDate || "");
+    const normalizedEnd = normalizeDate(endDate || "");
+
+    if (normalizedStart && normalizedEnd) {
+      return `${normalizedStart} - ${normalizedEnd}`;
+    }
+
+    return normalizedStart || normalizedEnd || "";
+  };
+
+  return (
+    <>
+      <div className="flex flex-col gap-4">
+        {schudules.map((meeting, index) => (
+          <div
+            key={index}
+            onClick={() =>
+              setActiveSchedules(activeSchedules === index ? null : index)
+            }
+            className={`group flex flex-col gap-1 px-4 py-3 rounded-lg transition-all duration-300 ease-out border-l-8 border border-blue-500 transform animate-in slide-in-from-top-4 fade-in hover:scale-[.98]
+        ${
+          activeSchedules === index
+            ? "bg-blue-400 text-white shadow-md hover:scale-[1]"
+            : "text-gray-700 hover:bg-blue-200/70"
+        }
+      `}
+            style={{
+              animationDelay: `${index * 100}ms`,
+              animationFillMode: "both",
+            }}
+          >
+            <div className="flex flex-col gap-1 md:flex-row justify-between items-start">
+              <h2
+                className={`font-bold transition-colors duration-200 ${activeSchedules === index ? "text-white" : "text-gray-800"}`}
+              >
+                {meeting.schuduleTitle}
+              </h2>
+
+              {meeting.link && (
+                <a
+                  href={meeting.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`text-sm transition-colors font-bold duration-200 rounded-full py-1 px-4 cursor-pointer border-2 ${activeSchedules === index ? "text-white border-white" : "text-blue-500 border-blue-500"} `}
+                >
+                  Join Meeting
+                </a>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-1 md:flex-row justify-between items-start">
+              <div
+                className={`text-sm transition-colors duration-200 ${activeSchedules === index ? "text-blue-50" : "text-gray-600"}`}
+              >
+                {meeting.location}
+              </div>
+              <span
+                className={`text-sm font-medium transition-colors duration-200 ${activeSchedules === index ? "text-white" : "text-blue-600"}`}
+              >
+                {meeting.timeDuration}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1 md:flex-row justify-between items-start">
+              <div
+                className={`text-sm transition-colors duration-200 ${activeSchedules === index ? "text-blue-50" : "text-gray-500"}`}
+              >
+                📅 {formatDateRange(meeting.startDate, meeting.endDate)}
+              </div>
+              <div
+                className={`text-sm transition-colors duration-200 ${activeSchedules === index ? "text-blue-50" : "text-gray-600"}`}
+              >
+                {meeting.avaliablility}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
